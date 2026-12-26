@@ -145,6 +145,14 @@ struct statfs {
 #endif	// NO_VLAN
 #endif	// UNIX_MACOS
 
+/* Apple SDK headers may define bool as a macro to _Bool after MayaType.h.
+   Keep SoftEther's project bool typedef consistent with Unix.h. */
+#ifdef UNIX_MACOS
+#ifdef bool
+#undef bool
+#endif
+#endif	// UNIX_MACOS
+
 // Scandir() function for Solaris
 #ifdef	UNIX_SOLARIS
 #define scandir local_scandir
@@ -309,9 +317,10 @@ OS_DISPATCH_TABLE *UnixGetDispatchTable()
 	return &t;
 }
 
-static void *signal_received_for_ignore(int sig, siginfo_t *info, void *ucontext) 
+static void signal_received_for_ignore(int sig, siginfo_t *info, void *ucontext)
 {
-	return NULL;
+	(void)info;
+	(void)ucontext;
 }
 
 // Ignore the signal flew to the thread
